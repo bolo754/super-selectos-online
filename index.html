@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Súper Selectos Online - Pago Completo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --verde: #28a745; --gris: #f4f4f4; }
+        
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            margin: 0; 
+            background-image: url('fondo.jpg'); 
+            background-size: cover; 
+            background-attachment: fixed; 
+            background-repeat: no-repeat; 
+            background-position: center; 
+        }
+        
+        header { background: white; padding: 10px 20px; border-bottom: 4px solid var(--verde); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .logo { font-weight: bold; color: var(--verde); font-size: 20px; font-style: italic; }
+        .logo span { color: var(--verde); }
+        .menu-btn { font-size: 24px; color: var(--azul); cursor: pointer; }
+
+        .side-menu { position: fixed; top: 0; left: -280px; width: 280px; height: 100%; background: white; z-index: 2000; transition: 0.3s; box-shadow: 2px 0 10px rgba(0,0,0,0.2); }
+        .side-menu.active { left: 0; }
+        .side-menu h3 { background: var(--verde); color: white; margin: 0; padding: 20px; }
+        .side-menu li { padding: 15px 20px; border-bottom: 1px solid #eee; cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; }
+        .side-menu li:hover { background: #f0f0f0; color: var(--rojo); }
+        .overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); display:none; z-index:1500; }
+        .overlay.active { display:block; }
+
+        .container { 
+            width: 90%; 
+            max-width: 450px; 
+            margin: 50px auto; 
+            padding: 25px; 
+            background: rgba(255, 255, 255, 0.95); 
+            border-radius: 20px; 
+            transition: max-width 0.4s ease; 
+        }
+
+        .ancho-total {
+            max-width: 95% !important; 
+            width: 95% !important;
+        }
+
+        .step { display: none; }
+        .step.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .grid-prod { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 20px; 
+            width: 100%;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #eee;
+            width: 100%; 
+            box-sizing: border-box;
+        }
+
+        .card img {
+            width: 100%;
+            height: 200px; 
+            object-fit: contain; 
+        }
+
+        .cart-item { background: white; padding: 10px; margin-bottom: 10px; border-radius: 8px; display: flex; align-items: center; gap: 10px; position: relative; border: 1px solid #ddd; }
+        .cart-item img { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; }
+        .btn-del { position: absolute; right: 10px; color: #ccc; background: none; border: none; font-size: 20px; cursor: pointer; }
+
+        .form-pago { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .row { display: flex; gap: 10px; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+
+        .btn { width: 100%; padding: 15px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-red { background: #e30613 !important; color: white !important; }
+        .btn-blue { background: #005596 !important; color: white !important; }
+        .btn-add { background: var(--verde); color: rgb(255, 255, 255); padding: 8px; font-size: 13px; }
+
+        #ticket { background: white; padding: 25px; border: 2px dashed #444; font-family: monospace; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<nav class="side-menu" id="side-menu">
+    <h3>Categorías</h3>
+    <ul>
+        <li onclick="filtrar('todos')"><i class="fas fa-th"></i> Ver Todo</li>
+        <li onclick="filtrar('lacteos')"><i class="fas fa-cheese"></i> Lácteos</li>
+        <li onclick="filtrar('carnes')"><i class="fas fa-drumstick-bite"></i> Carnes y Mariscos</li>
+        <li onclick="filtrar('bebidas y licores')"><i class="fas fa-wine-bottle"></i> Bebidas</li>
+        <li onclick="filtrar('frutas y Verduras')"><i class="fas fa-apple-alt"></i> Frutas y Verduras</li>
+    </ul>
+</nav>
+
+<header>
+    <div class="menu-btn" onclick="toggleMenu()"><i class="fas fa-bars"></i></div>
+    <div class="logo">SÚPER <span>SELECTOS</span></div>
+    <div onclick="nav('step-carrito')" style="cursor:pointer; font-weight:bold; color:var(--verde)">
+        <i class="fas fa-shopping-cart"></i> $<span id="h-total">0.00</span>
+    </div>
+</header>
+
+<div class="container">
+   <div id="step-inicio" class="step active">
+        <h1 style="text-align:center;">Bienvenido</h1>
+        <button class="btn btn-red" onclick="nav('step-login')">iniciar seccion</button>
+        <button class="btn btn-blue" onclick="nav('step-registro')">REGISTRO</button>
+    </div>
+
+    <div id="step-registro" class="step">
+        <h2>Registro</h2>
+        <input type="email" id="r-email" placeholder="Correo electrónico">
+        <input type="password" id="r-pass" placeholder="Contraseña">
+        <button class="btn btn-red" onclick="validarReg()">CREAR CUENTA</button>
+    </div>
+
+    <div id="step-login" class="step">
+        <h2>Ingresar</h2>
+        <input type="email" id="l-email" placeholder="Correo">
+        <input type="password" id="l-pass" placeholder="Clave">
+        <button class="btn btn-blue" onclick="validarLog()">ENTRAR</button>
+    </div>
+
+    <div id="step-tienda" class="step">
+        <h2 id="titulo-cat">Todo el Súper</h2>
+        <div class="grid-prod" id="prods-cont"></div>
+        <button class="btn btn-blue" onclick="nav('step-carrito')" style="margin-top:20px;">IR AL CARRITO</button>
+    </div>
+
+    <div id="step-carrito" class="step">
+        <h2>Mi Carrito</h2>
+        <div id="lista-carrito"></div>
+        <div style="text-align:right; margin-top:20px;">
+            <h3>Total: $<span id="c-total">0.00</span></h3>
+        </div>
+        <button class="btn btn-red" onclick="nav('step-pago')">PAGAR</button>
+        <button class="btn btn-blue" onclick="nav('step-tienda')">VOLVER</button>
+    </div>
+
+    <div id="step-pago" class="step">
+        <h2>Datos de Pago</h2>
+        <div class="form-pago">
+            <label>Número de Tarjeta</label>
+            <input type="text" id="t-num" maxlength="16" placeholder="16 dígitos" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+            <div class="row">
+                <div style="flex:2">
+                    <label>Vencimiento (MM/AA)</label>
+                    <input type="text" id="t-fecha" maxlength="5" placeholder="05/26" oninput="formatFecha(this)">
+                </div>
+                <div style="flex:1">
+                    <label>CVV</label>
+                    <input type="text" id="t-cvv" maxlength="3" placeholder="123" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                </div>
+            </div>
+            <button class="btn btn-red" onclick="pagar()">CONFIRMAR COMPRA</button>
+        </div>
+    </div>
+
+    <div id="step-procesando" class="step" style="text-align:center; padding: 40px 0;">
+        <i class="fas fa-spinner fa-spin" style="font-size: 50px; color: var(--verde);"></i>
+        <h2 style="margin-top: 20px;">Procesando pago...</h2>
+        <p>Por favor, no cierres la pestaña.</p>
+    </div>
+
+    <div id="step-fin" class="step">
+        <div id="ticket">
+            <center>
+                <strong style="font-size: 1.2rem;">SÚPER SELECTOS ONLINE</strong><br>
+                COMPROBANTE DE PAGO<br>
+                --------------------------------
+            </center>
+            <div style="margin: 15px 0; font-size: 0.9rem;">
+                <strong>Fecha:</strong> <span id="t-fecha-actual"></span><br>
+                <strong>Tarjeta:</strong> **** **** **** <span id="t-num-final"></span><br>
+                <strong>Autorización:</strong> #<span id="t-auth"></span>
+            </div>
+            --------------------------------
+            <div id="t-items" style="margin: 10px 0;"></div>
+            --------------------------------<br>
+            <div style="text-align: right; font-size: 1.1rem;">
+                <strong>TOTAL: $<span id="t-final"></span></strong>
+            </div>
+            <br>
+            <center>¡Gracias por tu compra!</center>
+        </div>
+        <button class="btn btn-blue" onclick="location.reload()">SALIR</button>
+    </div>
+</div>
+
+<script>
+    let u_reg = "", p_reg = "";
+    let cart = [];
+
+    const productos = [
+        {id: 1, cat:'lacteos', n:'Leche Salud 1L', p: 1.65, img:'leche salud.jpg'},
+        {id: 2, cat:'lacteos', n:'Queso Kraft', p: 3.50, img:'Queso kraft.jpg'},
+        {id: 3, cat:'bebidas y licores', n:'Coca Cola 2L', p: 2.15, img:'coca cola.jpg'},
+        {id: 4, cat:'carnes', n:'Pollo Entero', p: 5.40, img:'pollo entero.jpg'},
+        {id: 5, cat:'frutas y Verduras', n:'Manzanas 1lb', p: 1.80, img:'manzanas.jpg'},
+        {id: 6, cat:'bebidas y licores', n:'Pilsener 24 Pack', p: 22.50, img:'pilsener.jpg'},
+        {id: 7, cat:'bebidas y licores', n:'Corona 24 Pack', p: 32.00, img:'corona.jpg'},
+        {id: 8, cat:'carnes', n:'Carne de Cerdo lb', p: 3.25, img:'cerdo.jpg'},
+        {id: 9, cat:'lacteos', n:'Jamón de Pavo 1lb', p: 4.50, img:'jamon_pavo.jpg'},
+        {id: 10, cat:'frutas y Verduras', n:'Fresas 1lb', p: 2.75, img:'fresas.jpg'},
+        {id: 11, cat:'frutas y Verduras', n:'Repollo 1lb', p: 0.85, img:'repollo.jpg'},
+        {id: 12, cat:'frutas y Verduras', n:'Ajo Chino 456g', p: 3.10, img:'ajo_chino.jpg'},
+        {id: 13, cat:'carnes', n:'Camarón lb', p: 6.50, img:'camaron.jpg'},
+        {id: 14, cat:'bebidas y licores', n:'Caña Rica', p: 5.50, img:'caña.jpg'},
+        {id: 15, cat:'despensa', n:'Aceite Oliva Virgen', p: 7.25, img:'aceite_oliva.jpg'},
+        {id: 16, cat:'despensa', n:'Aceite Bertolli', p: 8.90, img:'bertolli.jpg'},
+        {id: 17, cat:'carnes', n:'Chorizo Barbacoa', p: 4.20, img:'chorizo.jpg'},
+        {id: 18, cat:'carnes', n:'Chuleta Ahumada', p: 5.75, img:'chuleta.jpg'},
+        {id: 19, cat:'cuidado', n:'Bronceador Hawaiian', p: 9.95, img:'hawaiian.jpg'},
+        {id: 20, cat:'cuidado', n:'Bloqueador Banana', p: 17.15, img:'banana_boat.jpg'}
+    ];
+
+    function toggleMenu() {
+        document.getElementById('side-menu').classList.toggle('active');
+        document.getElementById('overlay').classList.toggle('active');
+    }
+
+    function nav(id) {
+        document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        const contenedor = document.querySelector('.container');
+        if (id === 'step-tienda') contenedor.classList.add('ancho-total');
+        else contenedor.classList.remove('ancho-total');
+        if(id === 'step-tienda') filtrar('todos');
+        window.scrollTo(0,0);
+    }
+
+    function filtrar(cat) {
+        if(document.getElementById('side-menu').classList.contains('active')) toggleMenu();
+        const cont = document.getElementById('prods-cont');
+        cont.innerHTML = "";
+        const lista = cat === 'todos' ? productos : productos.filter(p => p.cat === cat);
+        lista.forEach(p => {
+            cont.innerHTML += `
+                <div class="card">
+                    <img src="${p.img}" alt="${p.n}">
+                    <span class="price">$${p.p.toFixed(2)}</span>
+                    <p>${p.n}</p>
+                    <button class="btn btn-add" onclick="add(${p.id})">+ Añadir</button>
+                </div>`;
+        });
+        document.getElementById('titulo-cat').innerText = cat === 'frutas y Verduras' ? 'FRUTAS Y VERDURAS' : cat.toUpperCase();
+    }
+
+    function add(id) {
+        const p = productos.find(x => x.id === id);
+        cart.push({...p, cartId: Date.now()});
+        update();
+    }
+
+    function del(id) {
+        cart = cart.filter(x => x.cartId !== id);
+        update();
+    }
+
+    function update() {
+        let total = cart.reduce((s, i) => s + i.p, 0);
+        document.getElementById('h-total').innerText = total.toFixed(2);
+        document.getElementById('c-total').innerText = total.toFixed(2);
+        let lista = document.getElementById('lista-carrito');
+        lista.innerHTML = "";
+        cart.forEach(i => {
+            lista.innerHTML += `
+                <div class="cart-item">
+                    <img src="${i.img}">
+                    <div><strong>${i.n}</strong><br>$${i.p.toFixed(2)}</div>
+                    <button class="btn-del" onclick="del(${i.cartId})">🗑️</button>
+                </div>`;
+        });
+    }
+
+    function formatFecha(el) {
+        let v = el.value.replace(/\D/g, '');
+        if (v.length > 2) el.value = v.substring(0,2) + '/' + v.substring(2,4);
+    }
+
+    function validarReg() {
+        u_reg = document.getElementById('r-email').value;
+        p_reg = document.getElementById('r-pass').value;
+        if(u_reg.includes('@')) { alert("Cuenta Creada"); nav('step-login'); }
+    }
+
+    function validarLog() {
+        if(document.getElementById('l-email').value === u_reg && u_reg !== "") nav('step-tienda');
+        else alert("Credenciales incorrectas");
+    }
+
+    function pagar() {
+        const n = document.getElementById('t-num').value;
+        const f = document.getElementById('t-fecha').value;
+        const c = document.getElementById('t-cvv').value;
+        
+        if(n.length === 16 && f.length === 5 && c.length === 3) {
+            nav('step-procesando');
+            
+            setTimeout(() => {
+                const ahora = new Date();
+                document.getElementById('t-fecha-actual').innerText = ahora.toLocaleString();
+                document.getElementById('t-num-final').innerText = n.substring(12);
+                document.getElementById('t-auth').innerText = Math.floor(100000 + Math.random() * 900000);
+                document.getElementById('t-final').innerText = document.getElementById('c-total').innerText;
+                
+                let ti = document.getElementById('t-items');
+                ti.innerHTML = "";
+                cart.forEach(i => {
+                    ti.innerHTML += `<div style="display:flex; justify-content:space-between;">
+                        <span>${i.n}</span><span>$${i.p.toFixed(2)}</span>
+                    </div>`;
+                });
+                nav('step-fin');
+            }, 3000);
+        } else alert("Revisa los datos de la tarjeta");
+    }
+</script>
+</body>
+</html>
